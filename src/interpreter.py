@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from src.assembler import (
     FIELD_LAYOUTS,
     Instruction,
+    OP_GT,
     OP_LOAD,
     OP_READ,
     OP_WRITE,
@@ -24,6 +25,7 @@ OPCODE_TO_META: dict[int, tuple[str, int]] = {
     OP_LOAD: ("load", SIZE_LOAD),
     OP_READ: ("read", SIZE_MEM),
     OP_WRITE: ("write", SIZE_MEM),
+    OP_GT: ("gt", SIZE_GT),
 }
 
 
@@ -93,6 +95,18 @@ class UVMInterpreter:
         if addr < 0 or addr >= len(self.memory):
             raise InterpreterError(f"Выход за пределы памяти: адрес {addr}")
 
+    def _exec_gt(self, fields: dict[str, int]) -> None:
+        """Выполняет бинарную операцию '>' (mem[mem[D]] > mem[B] -> mem[C])."""
+        addr_b, addr_c, addr_d = fields["B"], fields["C"], fields["D"]
+        self._check_address(addr_b)
+        self._check_address(addr_c)
+        self._check_address(addr_d)
+        indirect_addr = self.memory[addr_d]
+        self._check_address(indirect_addr)
+        first_op = self.memory[indirect_addr]
+        second_op = self.memory[addr_b]
+        self.memory[addr_c] = int(first_op > second_op)
+
     def _exec_instruction(self, inst: Instruction) -> None:
         """Выполняет декодированную команду УВМ."""
         fields = inst.fields
@@ -109,6 +123,8 @@ class UVMInterpreter:
             target_addr = self.memory[fields["C"]]
             self._check_address(target_addr)
             self.memory[target_addr] = self.memory[fields["B"]]
+        elif inst.mnemonic == "gt":
+            self._exec_gt(fields)
 
     def run(self) -> None:
         """Выполняет основной цикл интерпретатора от адреса 0 до code_end."""

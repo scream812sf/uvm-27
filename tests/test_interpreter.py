@@ -1,4 +1,4 @@
-"""Модульные тесты для Этапа 3 интерпретатора УВМ (Вариант №27)."""
+"""Модульные тесты для интерпретатора УВМ (Вариант №27)."""
 
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -17,6 +17,8 @@ VAL_FIRST = 11
 VAL_SECOND = 22
 VAL_THIRD = 33
 VAL_FOURTH = 44
+RESULT_TRUE = 1
+RESULT_FALSE = 0
 
 
 def test_copy_array_program(tmp_path: Path) -> None:
@@ -39,6 +41,28 @@ def test_copy_array_program(tmp_path: Path) -> None:
         301: VAL_SECOND,
         302: VAL_THIRD,
         303: VAL_FOURTH,
+    }
+
+
+def test_alu_gt_operation(tmp_path: Path) -> None:
+    """Проверяет работу бинарной операции gt (>) на тестовой программе."""
+    asm_source = Path("alu_gt_test.asm").read_text(encoding="utf-8")
+    bin_file = tmp_path / "gt.bin"
+    dump_file = tmp_path / "gt_dump.xml"
+    bin_file.write_bytes(encode_program(assemble_text(asm_source)))
+
+    code = main(["-i", str(bin_file), "-o", str(dump_file), "-r", "300:302"])
+    assert code == EXIT_SUCCESS
+
+    root = ET.parse(dump_file).getroot()
+    values = {
+        int(cell.attrib["address"]): int(cell.text or "0")
+        for cell in root.findall("cell")
+    }
+    assert values == {
+        300: RESULT_TRUE,
+        301: RESULT_FALSE,
+        302: RESULT_FALSE,
     }
 
 
