@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 import sys
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 
 from src.assembler import (
     FIELD_LAYOUTS,
@@ -46,7 +46,8 @@ def parse_address_range(range_str: str, mem_size: int) -> tuple[int, int]:
         ) from err
     if start < 0 or end < start or end >= mem_size:
         raise InterpreterError(
-            f"Диапазон {start}:{end} выходит за границы памяти 0..{mem_size - 1}"
+            f"Диапазон {start}:{end} выходит за границы "
+            f"памяти 0..{mem_size - 1}"
         )
     return start, end
 
@@ -123,12 +124,12 @@ def save_memory_dump_xml(
     memory: list[int], start: int, end: int, output_path: Path
 ) -> None:
     """Сохраняет дамп диапазона памяти в XML-файл."""
-    root = ET.Element("memory")
+    root = element_tree.Element("memory")
     for addr in range(start, end + 1):
-        cell = ET.SubElement(root, "cell", address=str(addr))
+        cell = element_tree.SubElement(root, "cell", address=str(addr))
         cell.text = str(memory[addr])
-    tree = ET.ElementTree(root)
-    ET.indent(tree, space="  ")
+    tree = element_tree.ElementTree(root)
+    element_tree.indent(tree, space="  ")
     tree.write(output_path, encoding="utf-8", xml_declaration=True)
 
 

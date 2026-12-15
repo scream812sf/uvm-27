@@ -1,7 +1,7 @@
 """Модульные тесты для Этапа 3 интерпретатора УВМ (Вариант №27)."""
 
 from pathlib import Path
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 import pytest
 from src.assembler import assemble_text, encode_program
 from src.interpreter import (
@@ -29,7 +29,7 @@ def test_copy_array_program(tmp_path: Path) -> None:
     code = main(["-i", str(bin_file), "-o", str(dump_file), "-r", "300:303"])
     assert code == EXIT_SUCCESS
 
-    root = ET.parse(dump_file).getroot()
+    root = element_tree.parse(dump_file).getroot()
     values = {
         int(cell.attrib["address"]): int(cell.text or "0")
         for cell in root.findall("cell")
