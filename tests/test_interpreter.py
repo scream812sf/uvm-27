@@ -1,7 +1,7 @@
 """Модульные тесты для интерпретатора УВМ (Вариант №27)."""
 
 from pathlib import Path
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 import pytest
 from src.assembler import assemble_text, encode_program
 from src.interpreter import (
@@ -35,7 +35,7 @@ def _run_asm_and_read_dump(
     code = main(["-i", str(bin_file), "-o", str(dump_file), "-r", addr_range])
     assert code == EXIT_SUCCESS
 
-    root = ET.parse(dump_file).getroot()
+    root = element_tree.parse(dump_file).getroot()
     return {
         int(cell.attrib["address"]): int(cell.text or "0")
         for cell in root.findall("cell")

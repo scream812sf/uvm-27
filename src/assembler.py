@@ -38,15 +38,27 @@ COMMANDS_SPEC: dict[str, tuple[int, int]] = {
 FIELD_LAYOUTS: dict[str, tuple[int, tuple[tuple[str, int, int], ...]]] = {
     "load": (
         SIZE_LOAD,
-        (("A", 0, BITS_8), ("B", SHIFT_B, BITS_11), ("C", SHIFT_C_LOAD, BITS_24)),
+        (
+            ("A", 0, BITS_8),
+            ("B", SHIFT_B, BITS_11),
+            ("C", SHIFT_C_LOAD, BITS_24),
+        ),
     ),
     "read": (
         SIZE_MEM,
-        (("A", 0, BITS_8), ("B", SHIFT_B, BITS_24), ("C", SHIFT_C_MEM, BITS_24)),
+        (
+            ("A", 0, BITS_8),
+            ("B", SHIFT_B, BITS_24),
+            ("C", SHIFT_C_MEM, BITS_24),
+        ),
     ),
     "write": (
         SIZE_MEM,
-        (("A", 0, BITS_8), ("B", SHIFT_B, BITS_24), ("C", SHIFT_C_MEM, BITS_24)),
+        (
+            ("A", 0, BITS_8),
+            ("B", SHIFT_B, BITS_24),
+            ("C", SHIFT_C_MEM, BITS_24),
+        ),
     ),
     "gt": (
         SIZE_GT,
